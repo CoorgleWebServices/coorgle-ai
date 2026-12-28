@@ -1,0 +1,68 @@
+"""Validated API request and response schemas."""
+from __future__ import annotations
+import re
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+class RegisterRequest(BaseModel):
+    email: str = Field(min_length=3, max_length=320)
+    password: str = Field(min_length=12, max_length=256)
+    display_name: str = Field(min_length=1, max_length=120)
+    organization_name: str = Field(min_length=2, max_length=160)
+    workspace_name: str = Field(default="General", min_length=2, max_length=160)
+
+    @field_validator("email")
+    @classmethod
+    def normalize_email(cls, value: str) -> str:
+        value = value.strip().lower()
+        if not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", value):
+            raise ValueError("Enter a valid email address")
+        return value
+
+    @field_validator("display_name", "organization_name", "workspace_name")
+    @classmethod
+    def trim_text(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("This field cannot be blank")
+        return value
+
+class LoginRequest(BaseModel):
+    email: str
+    password: str
+
+    @field_validator("email")
+    @classmethod
+    def normalize_email(cls, value: str) -> str:
+        return value.strip().lower()
+
+class TokenResponse(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+    expires_in: int
+
+class UserResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: str
+    email: str
+    display_name: str
+    is_active: bool
+    created_at: int
+
+class OrganizationCreate(BaseModel):
+    name: str = Field(min_length=2, max_length=160)
+
+class WorkspaceCreate(BaseModel):
+    name: str = Field(min_length=2, max_length=160)
+
+class OrganizationResponse(BaseModel):
+    id: str
+    name: str
+    slug: str
+    role: str
+
+class WorkspaceResponse(BaseModel):
+    id: str
+    organization_id: str
+    name: str
+    slug: str
+    role: str
