@@ -1,29 +1,33 @@
 # Coorgle AI
 
-**The open platform for connected AI agents.**
+**An extensible platform for building, connecting, running, and governing software capabilities.**
 
-Coorgle AI is an open, framework-independent platform for connecting models, agents, tools, workflows, and knowledge systems. It is designed for self-hosting, extensibility, secure multi-tenancy, and interoperability.
+Coorgle is designed for developers and teams across disciplines. It provides common foundations for applications, services, integrations, task execution, automation, and optional intelligent capabilities. You can adopt the parts you need without committing the whole stack to one vendor, framework, or hosting provider.
 
-## Initial goals
+## What the platform is building
 
-- Connect hosted and local model providers through one gateway.
-- Create, version, run, and publish AI agents.
-- Coordinate multi-agent teams and durable workflows.
-- Ground agents in permission-aware knowledge sources.
-- Integrate tools through open standards such as MCP and A2A.
-- Provide observability, evaluation, governance, and cost controls.
+- Identity, organisations, workspaces, membership, and permissions.
+- A provider-neutral gateway for external and local services.
+- Versioned agents, tools, integrations, and background task execution.
+- Durable workflows, approvals, schedules, and event history.
+- Permission-aware files, knowledge sources, and data access.
+- Observability, usage controls, governance, and administration.
+- Flexible deployment profiles for local, VPS, shared-hosting-compatible web deployments, and managed infrastructure.
+
+See the [product roadmap](docs/roadmap/master-plan.md) for phases, priorities, acceptance criteria, and current implementation status.
 
 ## Repository layout
 
 ```text
-apps/api/       FastAPI API, authentication, tenancy, migrations
+apps/api/       FastAPI service, authentication, tenancy, migrations
 apps/web/       Next.js application
-docs/           Architecture, decisions, and roadmap
+docs/           Architecture, decisions, deployment, and roadmap
+AGENTS.md       Instructions for all repository contributors and coding tools
 ```
 
 ## Local API development
 
-Requirements: Docker Compose, Python 3.11+.
+Requirements: Docker Compose and Python 3.11+.
 
 ```bash
 cp .env.example .env
@@ -41,37 +45,26 @@ API health check: http://127.0.0.1:8000/health
 
 Interactive API documentation: http://127.0.0.1:8000/docs
 
-## Authentication quick start
+## Deployment
 
-Register the first user and create an organisation plus a default workspace:
+The platform uses capability-driven deployment profiles. The web application and API can be deployed separately where the hosting environment requires it. Shared-hosting support depends on the provider's actual runtime, database, process, and cron capabilities. The current API requires Python 3.11+ and an ASGI-capable runtime.
 
-```bash
-curl -X POST http://127.0.0.1:8000/api/v1/auth/register \
-  -H "Content-Type: application/json" \
-  -d '{"email":"owner@example.com","password":"change-this-long-password","display_name":"Workspace Owner","organization_name":"Example Org"}'
-```
+- [Deployment profiles](docs/architecture/deployment-profiles.md)
+- [cPanel deployment guide](docs/deployment/cpanel.md)
 
-Use the returned `access_token` as a bearer token for authenticated endpoints.
-See [authentication and tenancy](docs/architecture/authentication-and-tenancy.md)
-for the API surface and current security limitations.
+## How to contribute
 
-## Deployment profiles
+Read [AGENTS.md](AGENTS.md) and [CONTRIBUTING.md](CONTRIBUTING.md) before making changes. Contributors from frontend, backend, infrastructure, QA, product, design, security, and documentation disciplines are welcome.
 
-Coorgle AI is one product with capability-driven deployment profiles for
-shared hosting, VPS, and managed cloud. Shared hosting support depends on the
-host's actual runtime, database, process, and cron capabilities. The current
-FastAPI API requires Python 3.11+. See the
-[deployment profiles](docs/architecture/deployment-profiles.md) and
-[cPanel deployment guide](docs/deployment/cpanel.md).
+## Architecture principles
 
-## Principles
-
-1. Start as a modular monolith; extract services only when justified.
-2. Keep model, agent, tool, workflow, knowledge, and execution interfaces provider-neutral.
-3. Enforce tenant permissions in the backend.
-4. Treat model output and retrieved content as untrusted.
-5. Require human approval for sensitive actions.
-6. Run long-lived work in background workers.
+1. Start with a modular monolith; extract services only when justified.
+2. Keep core contracts provider- and framework-neutral.
+3. Enforce permissions and tenant boundaries in the backend.
+4. Treat external input and integration output as untrusted.
+5. Require approval for sensitive or irreversible actions.
+6. Run long-lived work in durable background workers.
+7. Make observability, accessibility, security, and deployment constraints part of feature design.
 
 ## License
 
