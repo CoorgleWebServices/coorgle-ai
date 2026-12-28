@@ -29,7 +29,7 @@ def upgrade() -> None:
         sa.Column("id", sa.String(36), primary_key=True),
         sa.Column("conversation_id", sa.String(36), sa.ForeignKey("conversations.id"), nullable=False),
         sa.Column("role", sa.String(20), nullable=False),
-        sa.Column("content", sa.String(20000), nullable=False),
+        sa.Column("content", sa.Text(), nullable=False),
         sa.Column("model", sa.String(160), nullable=True),
         sa.Column("created_at", sa.Integer(), nullable=False),
     )
