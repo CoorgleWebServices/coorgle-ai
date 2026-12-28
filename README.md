@@ -60,8 +60,9 @@ for the API surface and current security limitations.
 Coorgle AI is one product with capability-driven deployment profiles for
 shared hosting, VPS, and managed cloud. Shared hosting support depends on the
 host's actual runtime, database, process, and cron capabilities. The current
-FastAPI API requires Python 3.11+. See
-[deployment profiles](docs/architecture/deployment-profiles.md).
+FastAPI API requires Python 3.11+. See the
+[deployment profiles](docs/architecture/deployment-profiles.md) and
+[cPanel deployment guide](docs/deployment/cpanel.md).
 
 ## Principles
 
