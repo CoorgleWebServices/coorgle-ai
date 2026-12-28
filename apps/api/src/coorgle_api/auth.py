@@ -11,7 +11,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from coorgle_api.database import get_db
-from coorgle_api.models import AuthSession, Organization, OrganizationMembership, User, Workspace, WorkspaceMembership
+from coorgle_api.models import AuthSession, Organization, OrganizationMembership, User, Workspace, WorkspaceMembership, new_id
 from coorgle_api.schemas import LoginRequest, RegisterRequest, TokenResponse, UserResponse
 from coorgle_api.security import hash_password, hash_session_token, new_session_token, verify_password
 
@@ -53,11 +53,11 @@ CurrentUser = Annotated[User, Depends(get_current_user)]
 @router.post("/register", response_model=TokenResponse, status_code=201)
 def register(payload: RegisterRequest, db: Annotated[Session, Depends(get_db)]):
     now = int(time.time())
-    user = User(email=payload.email, display_name=payload.display_name,
+    user = User(id=new_id(), email=payload.email, display_name=payload.display_name,
         password_hash=hash_password(payload.password), created_at=now)
-    organization = Organization(name=payload.organization_name,
+    organization = Organization(id=new_id(), name=payload.organization_name,
         slug=_slug(payload.organization_name), created_by=user.id, created_at=now)
-    workspace = Workspace(organization_id=organization.id,
+    workspace = Workspace(id=new_id(), organization_id=organization.id,
         name=payload.workspace_name, slug=_slug(payload.workspace_name),
         created_by=user.id, created_at=now)
     try:
