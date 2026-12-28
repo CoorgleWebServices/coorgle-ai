@@ -1,7 +1,7 @@
 """Core identity and tenancy models. IDs are portable UUID strings."""
 from __future__ import annotations
 import uuid
-from sqlalchemy import Boolean, ForeignKey, Index, Integer, String, UniqueConstraint
+from sqlalchemy import Boolean, ForeignKey, Index, Integer, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 from coorgle_api.database import Base
 
@@ -94,6 +94,6 @@ class Message(Base):
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
     conversation_id: Mapped[str] = mapped_column(ForeignKey("conversations.id"), index=True, nullable=False)
     role: Mapped[str] = mapped_column(String(20), nullable=False)
-    content: Mapped[str] = mapped_column(String(20000), nullable=False)
+    content: Mapped[str] = mapped_column(Text, nullable=False)
     model: Mapped[str | None] = mapped_column(String(160), nullable=True)
     created_at: Mapped[int] = mapped_column(Integer, nullable=False)
