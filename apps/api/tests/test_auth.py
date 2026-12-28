@@ -79,3 +79,54 @@ def test_login_and_tenant_isolation(client):
     hidden = client.get(
         f"/api/v1/organizations/{org['id']}/workspaces", headers=other_headers)
     assert hidden.status_code == 404
+
+def test_organization_member_role_management_and_audit(client):
+    def register(email, org):
+        response = client.post("/api/v1/auth/register", json={
+            "email": email, "password": "a-very-long-test-password",
+            "display_name": email.split("@")[0], "organization_name": org})
+        assert response.status_code == 201
+        return {"Authorization": f"Bearer {response.json()['access_token']}"}
+
+    owner = register("owner@example.com", "Team Org")
+    member = register("member@example.com", "Member Org")
+    org = client.get("/api/v1/organizations", headers=owner).json()[0]
+    member_user = client.get("/api/v1/auth/me", headers=member).json()
+
+    # A non-member cannot inspect or administer another organisation.
+    assert client.get(f"/api/v1/organizations/{org['id']}/members",
+        headers=member).status_code == 404
+
+    # Owner adds an existing account to the organisation (membership provisioning
+    # is deliberately left to the invitation flow milestone).
+    from coorgle_api.database import get_db
+    db_gen = app.dependency_overrides[get_db]()
+    db = next(db_gen)
+    from coorgle_api.models import OrganizationMembership
+    import time
+    db.add(OrganizationMembership(organization_id=org["id"],
+        user_id=member_user["id"], role="member", created_at=int(time.time())))
+    db.commit()
+    db.close()
+    try:
+        assert client.patch(
+            f"/api/v1/organizations/{org['id']}/members/{member_user['id']}",
+            headers=member, json={"role": "admin"}).status_code == 403
+        changed = client.patch(
+            f"/api/v1/organizations/{org['id']}/members/{member_user['id']}",
+            headers=owner, json={"role": "admin"})
+        assert changed.status_code == 200
+        assert changed.json()["role"] == "admin"
+        assert client.get(f"/api/v1/organizations/{org['id']}/audit-logs",
+            headers=owner).json()[0]["action"] == "organization.member.role_updated"
+        assert client.delete(
+            f"/api/v1/organizations/{org['id']}/members/{member_user['id']}",
+            headers=owner).status_code == 204
+        assert client.delete(
+            f"/api/v1/organizations/{org['id']}/members/{client.get('/api/v1/auth/me', headers=owner).json()['id']}",
+            headers=owner).status_code == 409
+    finally:
+        try:
+            next(db_gen)
+        except StopIteration:
+            pass
