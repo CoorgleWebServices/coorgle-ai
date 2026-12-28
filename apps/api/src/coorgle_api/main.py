@@ -1,5 +1,7 @@
 from fastapi import FastAPI
 
+from coorgle_api.deployment import detect_capabilities
+
 app = FastAPI(
     title="Coorgle AI API",
     description="The open platform for connected AI agents.",
@@ -15,3 +17,9 @@ async def health() -> dict[str, str]:
 @app.get("/api/v1", tags=["system"])
 async def api_root() -> dict[str, str]:
     return {"name": "Coorgle AI", "api_version": "v1", "status": "foundation"}
+
+
+@app.get("/api/v1/system/capabilities", tags=["system"])
+async def system_capabilities() -> dict[str, bool | str]:
+    """Return configured feature capabilities, never configuration secrets."""
+    return detect_capabilities().as_dict()
