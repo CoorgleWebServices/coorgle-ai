@@ -101,6 +101,7 @@ class ChatRequest(BaseModel):
 
 
 class ConversationResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
     id: str
     workspace_id: str
     title: str
@@ -110,6 +111,7 @@ class ConversationResponse(BaseModel):
 
 
 class MessageResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
     id: str
     conversation_id: str
     role: str
