@@ -62,3 +62,15 @@ class AuthSession(Base):
     expires_at: Mapped[int] = mapped_column(Integer, nullable=False)
     revoked_at: Mapped[int | None] = mapped_column(Integer, nullable=True)
     created_at: Mapped[int] = mapped_column(Integer, nullable=False)
+
+
+class AuditLog(Base):
+    __tablename__ = "audit_logs"
+    __table_args__ = (Index("ix_audit_logs_org_created", "organization_id", "created_at"),)
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    organization_id: Mapped[str] = mapped_column(ForeignKey("organizations.id"), index=True)
+    actor_user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), nullable=False)
+    action: Mapped[str] = mapped_column(String(80), nullable=False)
+    target_user_id: Mapped[str | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    details: Mapped[str] = mapped_column(String(500), nullable=False, default="")
+    created_at: Mapped[int] = mapped_column(Integer, nullable=False)
