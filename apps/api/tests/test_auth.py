@@ -54,3 +54,28 @@ def test_duplicate_registration_is_rejected(client):
 
 def test_private_endpoints_require_authentication(client):
     assert client.get("/api/v1/organizations").status_code == 401
+
+
+def test_login_and_tenant_isolation(client):
+    def register(email, org):
+        response = client.post("/api/v1/auth/register", json={
+            "email": email, "password": "a-very-long-test-password",
+            "display_name": "Owner", "organization_name": org})
+        assert response.status_code == 201
+        return response.json()["access_token"]
+
+    owner_token = register("owner@example.com", "Owner Org")
+    owner_headers = {"Authorization": f"Bearer {owner_token}"}
+    org = client.get("/api/v1/organizations", headers=owner_headers).json()[0]
+
+    login = client.post("/api/v1/auth/login", json={
+        "email": "owner@example.com", "password": "a-very-long-test-password"})
+    assert login.status_code == 200
+    assert client.post("/api/v1/auth/login", json={
+        "email": "owner@example.com", "password": "incorrect-password"}).status_code == 401
+
+    other_token = register("other@example.com", "Other Org")
+    other_headers = {"Authorization": f"Bearer {other_token}"}
+    hidden = client.get(
+        f"/api/v1/organizations/{org['id']}/workspaces", headers=other_headers)
+    assert hidden.status_code == 404
