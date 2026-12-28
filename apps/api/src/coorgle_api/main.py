@@ -1,12 +1,17 @@
 from fastapi import FastAPI
 
+from coorgle_api.auth import router as auth_router
 from coorgle_api.deployment import detect_capabilities
+from coorgle_api.tenancy import router as tenancy_router
 
 app = FastAPI(
     title="Coorgle AI API",
     description="The open platform for connected AI agents.",
-    version="0.1.0",
+    version="0.2.0",
 )
+
+app.include_router(auth_router, prefix="/api/v1")
+app.include_router(tenancy_router, prefix="/api/v1")
 
 
 @app.get("/health", tags=["system"])
