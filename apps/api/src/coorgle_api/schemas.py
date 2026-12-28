@@ -84,3 +84,41 @@ class OrganizationMemberResponse(BaseModel):
     display_name: str
     role: str
     joined_at: int
+
+
+class ChatRequest(BaseModel):
+    message: str = Field(min_length=1, max_length=12000)
+    conversation_id: str | None = None
+    model: str | None = Field(default=None, min_length=1, max_length=160)
+
+    @field_validator("message")
+    @classmethod
+    def trim_message(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("Message cannot be blank")
+        return value
+
+
+class ConversationResponse(BaseModel):
+    id: str
+    workspace_id: str
+    title: str
+    model: str
+    created_at: int
+    updated_at: int
+
+
+class MessageResponse(BaseModel):
+    id: str
+    conversation_id: str
+    role: str
+    content: str
+    model: str | None
+    created_at: int
+
+
+class ChatResponse(BaseModel):
+    conversation: ConversationResponse
+    user_message: MessageResponse
+    assistant_message: MessageResponse
