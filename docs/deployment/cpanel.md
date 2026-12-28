@@ -76,7 +76,8 @@ pip install .
 ```
 
 Set production environment variables in the host's secret manager or service
-configuration. Example (replace every placeholder):
+configuration. Example (replace every placeholder). The model API key must be
+set only on the API host, never in a browser-exposed NEXT_PUBLIC variable:
 
 ```env
 COORGLE_DEPLOYMENT_PROFILE=vps
@@ -84,6 +85,9 @@ DATABASE_URL=postgresql+psycopg://USER:PASSWORD@DB_HOST:5432/DATABASE
 COORGLE_QUEUE_BACKEND=database
 COORGLE_WORKERS_ENABLED=false
 COORGLE_SESSION_TTL_SECONDS=604800
+COORGLE_MODEL_API_BASE_URL=https://api.openai.com/v1
+COORGLE_MODEL_API_KEY=REPLACE_WITH_PROVIDER_KEY
+COORGLE_MODEL_ID=REPLACE_WITH_MODEL_ID
 ```
 
 Run migrations from `apps/api` with the same environment:
@@ -101,7 +105,14 @@ uvicorn coorgle_api.main:app --host 127.0.0.1 --port 8000
 
 Expose only the reverse proxy on the public network. Verify
 `https://api.example.com/health` and
-`https://api.example.com/api/v1/system/capabilities`.
+`https://api.example.com/api/v1/system/capabilities`. The first chat API is
+`POST /api/v1/workspaces/{workspace_id}/chat`; send a bearer token and JSON
+`{ "message": "Hello" }`. It stores the user and assistant messages in the
+workspace after a successful model response. Conversation history is available
+at `GET /api/v1/workspaces/{workspace_id}/conversations` and
+`GET /api/v1/conversations/{conversation_id}/messages`. The current gateway
+supports OpenAI-compatible `/chat/completions` providers; streaming, per-user
+provider credentials, and model management UI are not implemented yet.
 
 ## Database and security checklist
 
