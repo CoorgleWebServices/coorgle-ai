@@ -66,3 +66,21 @@ class WorkspaceResponse(BaseModel):
     name: str
     slug: str
     role: str
+
+
+class MemberRoleUpdate(BaseModel):
+    role: str
+
+    @field_validator("role")
+    @classmethod
+    def validate_role(cls, value: str) -> str:
+        if value not in {"admin", "member"}:
+            raise ValueError("Role must be admin or member")
+        return value
+
+class OrganizationMemberResponse(BaseModel):
+    user_id: str
+    email: str
+    display_name: str
+    role: str
+    joined_at: int
